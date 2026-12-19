@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "legal_disclaimers": {
+    "enabled": true,
+    "min_start_ratio": 0.55,
+    "tag": "legal_disclaimer_stripped",
+    "patterns": [
+      "(?:ce message et toutes les pi[èe]ces jointes sont confidentiels|conform[ée]ment au r[èe]glement g[ée]n[ée]ral sur la protection des donn[ée]es|en vertu de la loi informatique et libert[ée]s|si vous avez re[çc]u ce courriel par erreur)",
+      "(?:this (?:email|message) and any attachments are confidential|if you are not the intended recipient|in accordance with the general data protection regulation|confidentiality notice\\s*:)",
+      "(?:este mensaje y sus archivos adjuntos son confidenciales|si ha recibido este correo por error|de conformidad con el reglamento general de protecci[óo]n de datos|aviso de confidencialidad\\s*:)",
+      "(?:هذه الرسالة وأي مرفقات بها سرية|إذا وصلتك هذه الرسالة عن طريق الخطأ)"
+    ]
+  },
+  "quoted_threads": {
+    "enabled": true,
+    "policy": "deprioritize_not_drop",
+    "tag": "quoted_thread_deprioritized",
+    "separators": [
+      "-{2,}\\s*message transf[ée]r[ée]\\s*-{2,}",
+      "-{2,}\\s*mensaje reenviado\\s*-{2,}",
+      "-{2,}\\s*forwarded message\\s*-{2,}",
+      "-{3,}\\s*original message\\s*-{3,}",
+      "-{3,}\\s*message d'origine\\s*-{3,}",
+      "^on .+ wrote\\s*:$",
+      "^le .+ a [ée]crit\\s*:$",
+      "^el .+ escribi[óo]\\s*:$"
+    ]
+  },
+  "log_blocks": {
+    "enabled": true,
+    "min_consecutive_lines": 3,
+    "tag": "log_block_compacted",
+    "placeholder": "[LOG_BLOCK: {count} lines]",
+    "line_patterns": [
+      "^\\s*\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}",
+      "^\\s*(?:\\[?(?:ERROR|WARN(?:ING)?|INFO|DEBUG|TRACE|FATAL|CRITICAL)\\]?)[\\s:\\]]",
+      "^\\s*at\\s+[A-Za-z0-9_.$<>]+\\s*\\([^)]{1,180}\\)",
+      "^\\s*Traceback \\(most recent call last\\):",
+      "^\\s*File \"[^\"]{1,200}\", line \\d+",
+      "^\\s*(?:GET|POST|PUT|DELETE|PATCH)\\s+/\\S+\\s+(?:HTTP/\\d\\.\\d|[1-5]\\d{2})"
+    ]
+  }
+}

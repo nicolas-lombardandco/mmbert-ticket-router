@@ -1,0 +1,65 @@
+services:
+  mmbert-ticket-router:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${APP_IMAGE:-mmBert-ticket-router:1.0.0}
+    container_name: ${CONTAINER_NAME:-mmbert-ticket-router}
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      APP_HOST: ${APP_HOST:-0.0.0.0}
+      APP_PORT: ${APP_PORT:-3000}
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INFERENCE_BACKEND: ${INFERENCE_BACKEND:-stub}
+      ONNX_PRECISION: ${ONNX_PRECISION:-fp32}
+      MODEL_DIR: ${MODEL_DIR:-/app/models/mmBert-ticket-router-v1}
+      MODEL_MANIFEST_PATH: ${MODEL_MANIFEST_PATH:-/app/models/mmBert-ticket-router-v1/manifest.json}
+      STRICT_MODEL_CHECK: "${STRICT_MODEL_CHECK:-false}"
+      ALLOW_PUBLIC_FALLBACK: "${ALLOW_PUBLIC_FALLBACK:-false}"
+      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-127.0.0.1,::1}"
+      ROUTING_POLICY_PATH: ${ROUTING_POLICY_PATH:-/app/config/routing_policy.json}
+      EXAMPLES_PATH: ${EXAMPLES_PATH:-/app/config/examples.json}
+      BENCHMARKS_PATH: ${BENCHMARKS_PATH:-/app/artifacts/benchmarks.json}
+      SQLITE_DB_PATH: ${SQLITE_DB_PATH:-/app/data/telemetry.db}
+      METRICS_RETENTION_DAYS: "${METRICS_RETENTION_DAYS:-30}"
+      MAX_TEXT_CHARS: "${MAX_TEXT_CHARS:-4000}"
+      MAX_BODY_BYTES: "${MAX_BODY_BYTES:-16384}"
+      MAX_MODEL_TOKENS: "${MAX_MODEL_TOKENS:-256}"
+      CPU_THREADS: "${CPU_THREADS:-2}"
+      INTEROP_THREADS: "${INTEROP_THREADS:-1}"
+      MAX_CONCURRENT_INFERENCES: "${MAX_CONCURRENT_INFERENCES:-1}"
+      MAX_QUEUE_DEPTH: "${MAX_QUEUE_DEPTH:-4}"
+      QUEUE_WAIT_TIMEOUT_MS: "${QUEUE_WAIT_TIMEOUT_MS:-1500}"
+      INFERENCE_TIMEOUT_MS: "${INFERENCE_TIMEOUT_MS:-3000}"
+      CIRCUIT_BREAKER_THRESHOLD: "${CIRCUIT_BREAKER_THRESHOLD:-5}"
+      CIRCUIT_BREAKER_COOLDOWN_S: "${CIRCUIT_BREAKER_COOLDOWN_S:-30}"
+      CACHE_MAX_ENTRIES: "${CACHE_MAX_ENTRIES:-64}"
+      CACHE_TTL_SECONDS: "${CACHE_TTL_SECONDS:-600}"
+      RATE_LIMIT_PER_MINUTE: "${RATE_LIMIT_PER_MINUTE:-20}"
+      RATE_LIMIT_BURST: "${RATE_LIMIT_BURST:-5}"
+      RATE_LIMIT_MAX_CLIENTS: "${RATE_LIMIT_MAX_CLIENTS:-4096}"
+      IDEMPOTENCY_MAX_KEYS: "${IDEMPOTENCY_MAX_KEYS:-500}"
+      IDEMPOTENCY_TTL_SECONDS: "${IDEMPOTENCY_TTL_SECONDS:-300}"
+      SHUTDOWN_DRAIN_SECONDS: "${SHUTDOWN_DRAIN_SECONDS:-5}"
+      FRONTEND_DIST_DIR: ${FRONTEND_DIST_DIR:-/app/frontend/dist}
+    volumes:
+      - ${MODELS_HOST_DIR:-./models}:/app/models:ro
+      - mmBert_data:/app/data
+    cpus: "${CPU_LIMIT:-2.0}"
+    mem_limit: ${MEM_LIMIT:-3g}
+    memswap_limit: ${MEMSWAP_LIMIT:-3g}
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mmBert_data:

@@ -1,0 +1,88 @@
+{
+  "version": "1.0.0",
+  "negative_context_patterns": [
+    "tuer le processus|kill process|kill -9|terminer le processus",
+    "attaque de charge|test de charge|load test|pentest|test d'intrusion",
+    "dpa standard|accord de traitement.*avant[- ]vente|signer.*dpa|cgv.*devis",
+    "travail au noir.*interdit",
+    "quitt[eé] notre ancien fournisseur",
+    "environnement de recette|préproduction|preproduction|staging"
+  ],
+  "rules": [
+    {
+      "rule_id": "DET_LEGAL_FORMAL_NOTICE",
+      "team": "litige_juridique",
+      "priority": "P1",
+      "short_circuit": true,
+      "respect_negative_context": false,
+      "legal_escalation": true,
+      "hostility_abuse": false,
+      "churn_risk": false,
+      "reason": "Explicit formal legal notice detected.",
+      "patterns": [
+        "\\bmise en demeure\\b",
+        "\\bassignation en justice\\b",
+        "\\bhuissier de justice\\b",
+        "\\bformal legal notice\\b",
+        "\\bcease and desist\\b",
+        "\\brequerimiento legal formal\\b",
+        "\\bdemanda judicial\\b",
+        "إنذار قانوني رسمي"
+      ]
+    },
+    {
+      "rule_id": "DET_SEC_ACTIVE_BREACH",
+      "team": "securite_rgpd",
+      "priority": "P1",
+      "short_circuit": true,
+      "respect_negative_context": true,
+      "legal_escalation": false,
+      "hostility_abuse": false,
+      "churn_risk": false,
+      "reason": "Explicit active security breach or unauthorized admin access detected.",
+      "patterns": [
+        "\\baccès administrateur non autorisé en cours\\b",
+        "\\bfuite de données active\\b",
+        "\\bcompromission de compte admin\\b",
+        "\\bactive data breach\\b",
+        "\\bunauthorized admin access\\b",
+        "\\bbrecha de datos activa\\b",
+        "تسريب بيانات نشط"
+      ]
+    },
+    {
+      "rule_id": "DET_SEC_DATA_EXFILTRATION",
+      "team": "securite_rgpd",
+      "priority": "P1",
+      "short_circuit": true,
+      "respect_negative_context": true,
+      "legal_escalation": false,
+      "hostility_abuse": false,
+      "churn_risk": false,
+      "reason": "High-precision behavioral data exfiltration signal detected.",
+      "patterns": [
+        "\\b(?:exfiltr|export(?:ation|ed|s)?\\s+(?:massi|bulk|non autoris|unauthoriz))\\w*.{0,120}\\b(?:token|jeton|api[_ ]key|expir[ée]|ip\\s+inconnue|unknown\\s+ip|client|customer|records|lignes|fiches)\\b",
+        "\\b(?:token|jeton|api[_ ]key)\\s+(?:expir[ée]|révoqué|revoked).{0,120}\\b(?:export|télécharg|download|dump|extract)\\w*\\b"
+      ]
+    },
+    {
+      "rule_id": "DET_GDPR_ARTICLE_15_17",
+      "team": "securite_rgpd",
+      "priority": "P2",
+      "short_circuit": true,
+      "respect_negative_context": true,
+      "legal_escalation": false,
+      "hostility_abuse": false,
+      "churn_risk": false,
+      "reason": "Explicit GDPR Article 15/17 statutory request detected.",
+      "patterns": [
+        "\\barticle 1[57]\\b.{0,40}\\brgpd\\b",
+        "\\brgpd\\b.{0,40}\\barticle 1[57]\\b",
+        "\\bdroit [àa] l'effacement\\b.{0,40}\\brgpd\\b",
+        "\\bgdpr\\b.{0,40}\\barticle 1[57]\\b",
+        "\\bright to erasure\\b.{0,40}\\bgdpr\\b",
+        "\\bderecho de supresi[óo]n\\b.{0,40}\\brgpd\\b"
+      ]
+    }
+  ]
+}

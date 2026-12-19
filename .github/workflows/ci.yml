@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install API and dev dependencies
+        run: uv pip install --system -e ".[api,dev]"
+      - name: Lint with ruff
+        run: ruff check src/mmBert_router tests/unit tests/integration tests/ml
+      - name: Typecheck with mypy
+        run: mypy src/mmBert_router
+      - name: Run unit, architecture, and integration tests
+        run: pytest --cov=src/mmBert_router --cov-report=term-missing
+
+  onnx-isolation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install API + ONNX Runtime CPU only (NO PyTorch)
+        run: uv pip install --system -e ".[api,onnx_cpu,dev]"
+      - name: Assert PyTorch is NOT installed
+        run: |
+          python -c "
+          import importlib.util, sys
+          for pkg in ('torch', 'transformers'):
+              if importlib.util.find_spec(pkg) is not None:
+                  sys.exit(f'ERROR: forbidden package {pkg} found in ONNX-only env')
+          print('OK: zero PyTorch/transformers in ONNX runtime env')
+          "
+      - name: Run ONNX & shared infra tests
+        run: pytest tests/unit/test_onnx_backend.py tests/unit/test_infra_shared.py tests/unit/test_architecture.py
+
+  docker-onnx-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build slim ONNX production image (zero PyTorch)
+        run: docker build --build-arg RUNTIME_BACKEND=onnx -t mmbert-ticket-router:ci-onnx .
+      - name: Assert torch is absent inside production image
+        run: |
+          if docker run --rm mmbert-ticket-router:ci-onnx python -c "import torch" 2>/dev/null; then
+            echo "ERROR: torch must not be installed in ONNX prod image"
+            exit 1
+          fi
+          echo "OK: torch absent from production image"
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build

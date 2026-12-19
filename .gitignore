@@ -1,0 +1,93 @@
+# ==============================================================================
+# mmBert-ticket-router — GitHub .gitignore
+# Excludes model weights, secrets, runtime DBs, release ZIPs, and dev caches.
+# Keeps everything needed to clone & reproduce the full README pipeline.
+# ==============================================================================
+
+# Python & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Environment variables, secrets & certificates
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# ML model weights & large binaries (NEVER commit to Git)
+models/*
+!models/.gitkeep
+*.safetensors
+*.onnx
+*.onnx.data
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.gguf
+*.h5
+*.msgpack
+*.tflite
+
+# Runtime databases, telemetry & generated data
+data/*
+!data/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Optional scratch outputs (keep tracked JSON proof reports in artifacts/)
+artifacts/*.jsonl
+!artifacts/.gitkeep
+
+# Production release archives (created by scripts/build_prod_zip.*)
+dist_release/
+*.zip
+*.tar.gz
+
+# Logs, caches & temporary files
+logs/
+*.log
+tmp/
+.tmp/
+.cache/
+*.bak
+*~
+
+# Frontend (Node / Vite / TypeScript)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/*.tsbuildinfo
+
+# Local planning / internal drafts (if present)
+CDC.md
+todo.md
+
+# Editors & OS metadata
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/

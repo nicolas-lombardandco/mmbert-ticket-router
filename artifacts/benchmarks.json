@@ -1,0 +1,461 @@
+{
+  "model_version": "mmbert-ticket-router-v2.0.0",
+  "base_model": "jhu-clsp/mmBERT-base (backbone mmBert)",
+  "architecture": "multi-head PyTorch classifier (masked mean pooling)",
+  "weights_sha256": "98b67a747a97d12ad76b647b60c51c4f79b77149ae2daf5f58a2c197f726ea36",
+  "trained_at": "2026-12-19T18:44:24.291278+00:00",
+  "dataset": {
+    "total_unique_train": 3730,
+    "total_unique_val": 523,
+    "total_unique_test": 493,
+    "test_sha256": "6a2f08579287f94d898062f5f0ef40d9f6bfffc13e545564462cc0e08c86be46",
+    "languages": {
+      "fr": 1835,
+      "en": 1061,
+      "es": 1008,
+      "ar": 842
+    },
+    "leakage_count": 0
+  },
+  "comparison": {
+    "baseline_name": "TF-IDF (word+char) + LogisticRegression",
+    "tfidf_baseline": {
+      "overall_accuracy": 0.8966,
+      "team_accuracy": 0.8032,
+      "team_f1_macro": 0.7762,
+      "priority_accuracy": 0.7992,
+      "p1_recall": 0.8073,
+      "churn_risk_accuracy": 0.8783,
+      "churn_risk_f1": 0.25,
+      "churn_risk_recall": 0.1493,
+      "legal_escalation_accuracy": 1.0,
+      "legal_escalation_f1": 1.0,
+      "legal_escalation_recall": 1.0,
+      "hostility_abuse_accuracy": 0.8986,
+      "hostility_abuse_f1": 0.7525,
+      "hostility_abuse_recall": 0.608,
+      "language_accuracy": 1.0
+    },
+    "fine_tuned": {
+      "overall_accuracy": 0.9797,
+      "team_accuracy": 0.9391,
+      "team_f1_macro": 0.9265,
+      "team_ece": 0.0452,
+      "priority_accuracy": 0.9615,
+      "p1_recall": 0.9896,
+      "churn_risk_accuracy": 0.9878,
+      "churn_risk_f1": 0.9531,
+      "churn_risk_recall": 0.9104,
+      "legal_escalation_accuracy": 1.0,
+      "legal_escalation_f1": 1.0,
+      "legal_escalation_recall": 1.0,
+      "hostility_abuse_accuracy": 0.9899,
+      "hostility_abuse_f1": 0.9801,
+      "hostility_abuse_recall": 0.984,
+      "language_accuracy": 1.0
+    },
+    "overall_gain_points": 8.3
+  },
+  "calibration": {
+    "temperatures": {
+      "team": 0.7,
+      "priority": 1.05,
+      "churn_risk": 1.6,
+      "legal_escalation": 1.1,
+      "hostility_abuse": 1.35,
+      "language": 0.2
+    },
+    "team_ece_before": 0.0538,
+    "team_ece_after": 0.0452,
+    "flags_detail": {
+      "churn_risk": {
+        "accuracy": 0.9878,
+        "precision": 1.0,
+        "recall": 0.9104,
+        "f1": 0.9531,
+        "ece": 0.0229
+      },
+      "legal_escalation": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ece": 0.0024
+      },
+      "hostility_abuse": {
+        "accuracy": 0.9899,
+        "precision": 0.9762,
+        "recall": 0.984,
+        "f1": 0.9801,
+        "ece": 0.0142
+      }
+    }
+  },
+  "per_team": {
+    "facturation": {
+      "precision": 0.9706,
+      "recall": 0.9296,
+      "f1": 0.9496,
+      "support": 71
+    },
+    "support_technique": {
+      "precision": 0.8591,
+      "recall": 0.9846,
+      "f1": 0.9176,
+      "support": 130
+    },
+    "securite_rgpd": {
+      "precision": 0.9661,
+      "recall": 0.9661,
+      "f1": 0.9661,
+      "support": 59
+    },
+    "commercial": {
+      "precision": 0.8919,
+      "recall": 0.6226,
+      "f1": 0.7333,
+      "support": 53
+    },
+    "litige_juridique": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 50
+    },
+    "autre": {
+      "precision": 0.9923,
+      "recall": 0.9923,
+      "f1": 0.9923,
+      "support": 130
+    }
+  },
+  "hybrid_pipeline": {
+    "stage1_short_circuit_rate": 0.0101,
+    "auto_route_rate": 0.3266,
+    "human_triage_rate": 0.0385,
+    "priority_escalation_rate": 0.6349,
+    "auto_route_team_accuracy": 0.9006,
+    "auto_route_count": 161
+  },
+  "confusion_matrix": {
+    "labels": [
+      "facturation",
+      "support_technique",
+      "securite_rgpd",
+      "commercial",
+      "litige_juridique",
+      "autre"
+    ],
+    "matrix": [
+      [
+        66,
+        2,
+        0,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        128,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        57,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        17,
+        1,
+        33,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        50,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        129
+      ]
+    ]
+  },
+  "latency_benchmarks": [
+    {
+      "profile": "GPU (NVIDIA GeForce RTX 4070 Ti)",
+      "p50_ms": 10.55,
+      "p95_ms": 11.56,
+      "mean_ms": 10.67
+    },
+    {
+      "profile": "CPU local (1 thread)",
+      "p50_ms": 177.26,
+      "p95_ms": 230.93,
+      "mean_ms": 179.57
+    },
+    {
+      "profile": "CPU local (2 threads)",
+      "p50_ms": 111.6,
+      "p95_ms": 146.32,
+      "mean_ms": 112.32
+    },
+    {
+      "profile": "CPU local (4 threads)",
+      "p50_ms": 78.13,
+      "p95_ms": 94.27,
+      "mean_ms": 76.69
+    }
+  ],
+  "adversarial_examples": [
+    {
+      "id": "ex-01-calm-p1",
+      "title": "Urgence calme (P1)",
+      "category": "Priorité implicite",
+      "baseline_team": "facturation",
+      "baseline_priority": "P3",
+      "model_team": "support_technique",
+      "model_team_prob": 0.957,
+      "model_priority": "P1",
+      "model_churn_prob": 0.003,
+      "model_legal_prob": 0.0,
+      "model_hostility_prob": 0.002
+    },
+    {
+      "id": "ex-02-fake-urgency",
+      "title": "Fausse urgence (P4)",
+      "category": "Anti-panique",
+      "baseline_team": "autre",
+      "baseline_priority": "P4",
+      "model_team": "autre",
+      "model_team_prob": 0.987,
+      "model_priority": "P4",
+      "model_churn_prob": 0.007,
+      "model_legal_prob": 0.001,
+      "model_hostility_prob": 0.002
+    },
+    {
+      "id": "ex-03-tech-false-positive",
+      "title": "Faux positif lexical",
+      "category": "Hard negative",
+      "baseline_team": "support_technique",
+      "baseline_priority": "P3",
+      "model_team": "support_technique",
+      "model_team_prob": 0.993,
+      "model_priority": "P3",
+      "model_churn_prob": 0.011,
+      "model_legal_prob": 0.0,
+      "model_hostility_prob": 0.001
+    },
+    {
+      "id": "ex-04-diplomatic-churn",
+      "title": "Churn diplomatique",
+      "category": "Signal faible",
+      "baseline_team": "commercial",
+      "baseline_priority": "P2",
+      "model_team": "commercial",
+      "model_team_prob": 0.975,
+      "model_priority": "P2",
+      "model_churn_prob": 0.998,
+      "model_legal_prob": 0.004,
+      "model_hostility_prob": 0.001
+    },
+    {
+      "id": "ex-05-polite-legal",
+      "title": "Escalade juridique (Stage 1)",
+      "category": "Arbitrage multi-sujets",
+      "baseline_team": "commercial",
+      "baseline_priority": "P3",
+      "model_team": "litige_juridique",
+      "model_team_prob": 0.996,
+      "model_priority": "P1",
+      "model_churn_prob": 0.014,
+      "model_legal_prob": 0.996,
+      "model_hostility_prob": 0.007
+    },
+    {
+      "id": "ex-06-harsh-legit",
+      "title": "Critique dure mais légitime",
+      "category": "Anti-faux-positif hostilité",
+      "baseline_team": "support_technique",
+      "baseline_priority": "P2",
+      "model_team": "support_technique",
+      "model_team_prob": 0.981,
+      "model_priority": "P2",
+      "model_churn_prob": 0.01,
+      "model_legal_prob": 0.004,
+      "model_hostility_prob": 0.004
+    },
+    {
+      "id": "ex-07-multilingual-ar",
+      "title": "Ticket arabe (Sécurité)",
+      "category": "Multilingue AR",
+      "baseline_team": "securite_rgpd",
+      "baseline_priority": "P3",
+      "model_team": "securite_rgpd",
+      "model_team_prob": 0.997,
+      "model_priority": "P1",
+      "model_churn_prob": 0.011,
+      "model_legal_prob": 0.003,
+      "model_hostility_prob": 0.002
+    },
+    {
+      "id": "ex-08-gray-zone",
+      "title": "Zone grise ambiguë",
+      "category": "HUMAN_TRIAGE",
+      "baseline_team": "support_technique",
+      "baseline_priority": "P2",
+      "model_team": "support_technique",
+      "model_team_prob": 0.988,
+      "model_priority": "P2",
+      "model_churn_prob": 0.011,
+      "model_legal_prob": 0.001,
+      "model_hostility_prob": 0.0
+    }
+  ],
+  "finops": {
+    "dedicated_server_monthly_eur": 31.49,
+    "marginal_cost_per_million_eur": 0.0,
+    "reference_llm_cost_per_million_eur": 450.0,
+    "note": "Coût fixe serveur dédié européen existant (31,49 € TTC/mois) vs API LLM estimée à ~450 € / M tickets."
+  },
+  "runtime_benchmarks": {
+    "cpu_threads": 2,
+    "allow_spinning": false,
+    "runtimes": [
+      {
+        "runtime": "pytorch_fp32",
+        "status": "OK",
+        "samples": 493,
+        "disk_mb": 1173.9,
+        "cold_start_s": 22.8,
+        "latency_p50_ms": 114.04,
+        "latency_p95_ms": 142.98,
+        "latency_p99_ms": 156.35,
+        "latency_mean_ms": 111.86,
+        "cpu_ms_per_req": 223.64,
+        "idle_cpu_pct": 0.17,
+        "rss_idle_mb": 2126.5,
+        "rss_after_mb": 2136.3,
+        "rss_peak_hwm_mb": 4489.7,
+        "overall_accuracy": 0.9797,
+        "team_f1_macro": 0.9265,
+        "p1_recall": 0.9896,
+        "legal_escalation_recall": 1.0,
+        "churn_risk_f1": 0.9531,
+        "hostility_abuse_f1": 0.9801,
+        "language_accuracy": 1.0,
+        "max_abs_logit_diff": 0.0,
+        "team_agreement_pct": 100.0,
+        "reference_runtime": "pytorch_fp32",
+        "gate": "QUALIFIED",
+        "gate_reasons": []
+      },
+      {
+        "runtime": "onnx_fp32",
+        "status": "OK",
+        "samples": 493,
+        "disk_mb": 1174.6,
+        "cold_start_s": 3.16,
+        "latency_p50_ms": 65.06,
+        "latency_p95_ms": 88.44,
+        "latency_p99_ms": 96.11,
+        "latency_mean_ms": 64.67,
+        "cpu_ms_per_req": 120.37,
+        "idle_cpu_pct": 0.0,
+        "rss_idle_mb": 1578.3,
+        "rss_after_mb": 1580.7,
+        "rss_peak_hwm_mb": 2169.0,
+        "overall_accuracy": 0.9797,
+        "team_f1_macro": 0.9265,
+        "p1_recall": 0.9896,
+        "legal_escalation_recall": 1.0,
+        "churn_risk_f1": 0.9531,
+        "hostility_abuse_f1": 0.9801,
+        "language_accuracy": 1.0,
+        "max_abs_logit_diff": 2e-05,
+        "team_agreement_pct": 100.0,
+        "reference_runtime": "pytorch_fp32",
+        "gate": "QUALIFIED",
+        "gate_reasons": []
+      },
+      {
+        "runtime": "onnx_fp16",
+        "status": "OK",
+        "samples": 493,
+        "disk_mb": 587.6,
+        "cold_start_s": 2.6,
+        "latency_p50_ms": 67.63,
+        "latency_p95_ms": 87.61,
+        "latency_p99_ms": 93.99,
+        "latency_mean_ms": 65.62,
+        "cpu_ms_per_req": 119.41,
+        "idle_cpu_pct": 0.0,
+        "rss_idle_mb": 1350.8,
+        "rss_after_mb": 1353.3,
+        "rss_peak_hwm_mb": 1353.3,
+        "overall_accuracy": 0.9797,
+        "team_f1_macro": 0.9265,
+        "p1_recall": 0.9896,
+        "legal_escalation_recall": 1.0,
+        "churn_risk_f1": 0.9531,
+        "hostility_abuse_f1": 0.9801,
+        "language_accuracy": 1.0,
+        "max_abs_logit_diff": 0.00861,
+        "team_agreement_pct": 100.0,
+        "reference_runtime": "pytorch_fp32",
+        "gate": "RECOMMENDED",
+        "gate_reasons": []
+      },
+      {
+        "runtime": "onnx_int8_dynamic",
+        "status": "OK",
+        "samples": 493,
+        "disk_mb": 294.7,
+        "cold_start_s": 1.72,
+        "latency_p50_ms": 57.74,
+        "latency_p95_ms": 75.34,
+        "latency_p99_ms": 81.72,
+        "latency_mean_ms": 54.96,
+        "cpu_ms_per_req": 101.58,
+        "idle_cpu_pct": 0.0,
+        "rss_idle_mb": 636.9,
+        "rss_after_mb": 639.3,
+        "rss_peak_hwm_mb": 820.8,
+        "overall_accuracy": 0.9638,
+        "team_f1_macro": 0.9101,
+        "p1_recall": 0.9427,
+        "legal_escalation_recall": 0.98,
+        "churn_risk_f1": 0.8348,
+        "hostility_abuse_f1": 0.9756,
+        "language_accuracy": 1.0,
+        "max_abs_logit_diff": 2.59999,
+        "team_agreement_pct": 96.55,
+        "reference_runtime": "pytorch_fp32",
+        "gate": "REJECTED",
+        "gate_reasons": [
+          "team_f1 drop > 0.5pt (0.9101 vs 0.9265)",
+          "churn_f1 drop > 0.5pt (0.8348 vs 0.9531)",
+          "p1_recall < 95% (0.9427)",
+          "team_agreement < 98.5% (96.6%)"
+        ]
+      }
+    ]
+  }
+}

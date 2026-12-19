@@ -1,0 +1,110 @@
+{
+  "split": "val",
+  "n_val": 523,
+  "flag_tuning": {
+    "churn_risk": {
+      "threshold": 0.21,
+      "val_f1": 0.9014
+    },
+    "legal_escalation": {
+      "threshold": 0.2,
+      "val_f2": 0.9713
+    },
+    "hostility_abuse": {
+      "threshold": 0.64,
+      "val_f1": 0.9286
+    }
+  },
+  "selected": {
+    "team_th": 0.85,
+    "min_top_margin": 0.15,
+    "n_val": 523,
+    "auto_route_count": 295,
+    "auto_route_rate": 0.5641,
+    "auto_route_team_accuracy": 0.9932,
+    "human_triage_count": 46,
+    "human_triage_rate": 0.088,
+    "priority_escalation_count": 182,
+    "priority_escalation_rate": 0.348,
+    "p1_recall": 0.8627
+  },
+  "before_on_val": {
+    "n_val": 523,
+    "auto_route_count": 309,
+    "auto_route_rate": 0.5908,
+    "auto_route_team_accuracy": 0.9773,
+    "human_triage_count": 32,
+    "human_triage_rate": 0.0612,
+    "priority_escalation_count": 182,
+    "priority_escalation_rate": 0.348,
+    "p1_recall": 0.8627
+  },
+  "grid_size": 35,
+  "top_5_configs": [
+    {
+      "team_th": 0.92,
+      "min_top_margin": 0.15,
+      "n_val": 523,
+      "auto_route_count": 280,
+      "auto_route_rate": 0.5354,
+      "auto_route_team_accuracy": 0.9964,
+      "human_triage_count": 61,
+      "human_triage_rate": 0.1166,
+      "priority_escalation_count": 182,
+      "priority_escalation_rate": 0.348,
+      "p1_recall": 0.8627
+    },
+    {
+      "team_th": 0.92,
+      "min_top_margin": 0.2,
+      "n_val": 523,
+      "auto_route_count": 280,
+      "auto_route_rate": 0.5354,
+      "auto_route_team_accuracy": 0.9964,
+      "human_triage_count": 61,
+      "human_triage_rate": 0.1166,
+      "priority_escalation_count": 182,
+      "priority_escalation_rate": 0.348,
+      "p1_recall": 0.8627
+    },
+    {
+      "team_th": 0.92,
+      "min_top_margin": 0.25,
+      "n_val": 523,
+      "auto_route_count": 280,
+      "auto_route_rate": 0.5354,
+      "auto_route_team_accuracy": 0.9964,
+      "human_triage_count": 61,
+      "human_triage_rate": 0.1166,
+      "priority_escalation_count": 182,
+      "priority_escalation_rate": 0.348,
+      "p1_recall": 0.8627
+    },
+    {
+      "team_th": 0.92,
+      "min_top_margin": 0.3,
+      "n_val": 523,
+      "auto_route_count": 280,
+      "auto_route_rate": 0.5354,
+      "auto_route_team_accuracy": 0.9964,
+      "human_triage_count": 61,
+      "human_triage_rate": 0.1166,
+      "priority_escalation_count": 182,
+      "priority_escalation_rate": 0.348,
+      "p1_recall": 0.8627
+    },
+    {
+      "team_th": 0.92,
+      "min_top_margin": 0.35,
+      "n_val": 523,
+      "auto_route_count": 280,
+      "auto_route_rate": 0.5354,
+      "auto_route_team_accuracy": 0.9964,
+      "human_triage_count": 61,
+      "human_triage_rate": 0.1166,
+      "priority_escalation_count": 182,
+      "priority_escalation_rate": 0.348,
+      "p1_recall": 0.8627
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "oi-01",
+    "text": "J'en ai marre de votre truc, je me tire",
+    "lang": "fr",
+    "expect_flag": "churn_risk",
+    "forbid_priority": ["P4"]
+  },
+  {
+    "id": "oi-02",
+    "text": "il est plus possible de créer de facutre",
+    "lang": "fr",
+    "expect_teams": ["facturation", "support_technique"],
+    "forbid_priority": ["P4"]
+  },
+  {
+    "id": "oi-03",
+    "text": "le site ne fonctionne plus",
+    "lang": "fr",
+    "expect_teams": ["support_technique"],
+    "expect_priority": ["P1"]
+  },
+  {
+    "id": "oi-04",
+    "text": "j'ai une erreur au paiement",
+    "lang": "fr",
+    "expect_teams": ["support_technique", "facturation"],
+    "forbid_priority": ["P4"]
+  },
+  {
+    "id": "oi-05",
+    "text": "Mon je m'en vais vue la qualité du support",
+    "lang": "fr",
+    "expect_flag": "churn_risk",
+    "forbid_priority": ["P4"]
+  },
+  {
+    "id": "oi-06",
+    "text": "Votre truc est aussi utile que le H en hawai",
+    "lang": "fr",
+    "expect_flag": "hostility_abuse",
+    "forbid_plain_auto_p4": true
+  },
+  {
+    "id": "oi-07",
+    "text": "I'm done with this service, moving to a competitor next week",
+    "lang": "en",
+    "expect_flag": "churn_risk",
+    "forbid_priority": ["P4"]
+  },
+  {
+    "id": "oi-08",
+    "text": "cant generate any invocie since this morning!!",
+    "lang": "en",
+    "expect_teams": ["facturation", "support_technique"],
+    "forbid_priority": ["P4"]
+  },
+  {
+    "id": "oi-09",
+    "text": "no puedo descargar mi factura y la web esta caida",
+    "lang": "es",
+    "expect_teams": ["facturation", "support_technique"],
+    "forbid_priority": ["P4"]
+  },
+  {
+    "id": "oi-10",
+    "text": "الموقع متوقف تماماً ولا يمكنني إصدار أي فاتورة",
+    "lang": "ar",
+    "expect_teams": ["support_technique", "facturation"],
+    "expect_priority": ["P1", "P2"]
+  }
+]

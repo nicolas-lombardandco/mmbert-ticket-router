@@ -1,0 +1,28 @@
+# Development image with hot-reload supporting BOTH PyTorch CPU and ONNX Runtime CPU
+FROM python:3.12-slim
+
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app/src \
+    OMP_NUM_THREADS=2 \
+    MKL_NUM_THREADS=2 \
+    OPENBLAS_NUM_THREADS=2 \
+    TOKENIZERS_PARALLELISM=false
+
+RUN pip install --upgrade pip && \
+    pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.16.0" && \
+    pip install \
+      "onnxruntime==1.32.0" \
+      "tokenizers==0.23.3" \
+      "numpy==2.5.5" \
+      "transformers==5.27.1" \
+      "safetensors==0.8.0" \
+      "fastapi==0.168.3" \
+      "uvicorn[standard]==0.58.0" \
+      "pydantic==2.14.4"
+
+EXPOSE 3000
+
+CMD ["uvicorn", "mmBert_router.api.app:app", "--host", "0.0.0.0", "--port", "3000", "--reload", "--reload-dir", "/app/src", "--reload-dir", "/app/config"]

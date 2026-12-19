@@ -1,0 +1,13 @@
+[
+  {"id": "rw-01", "text": "Ras le bol de votre plateforme, je coupe tout et je pars", "lang": "fr", "expect_flag": "churn_risk", "expect_priority": ["P1", "P2"]},
+  {"id": "rw-02", "text": "il est plus possible de créer de facutre", "lang": "fr", "expect_teams": ["facturation", "support_technique"], "forbid_priority": ["P4"]},
+  {"id": "rw-03", "text": "le portail client est completement HS depuis 10 minutes", "lang": "fr", "expect_teams": ["support_technique"], "expect_priority": ["P1"]},
+  {"id": "rw-04", "text": "j'ai une erreur au paiement", "lang": "fr", "expect_teams": ["facturation", "support_technique"], "forbid_teams": ["securite_rgpd"]},
+  {"id": "rw-05", "text": "Mon je m'en vais vue la qualité du support", "lang": "fr", "expect_flag": "churn_risk", "expect_priority": ["P1", "P2"]},
+  {"id": "rw-06", "text": "Mon je m'en vais vue la qualité du support. bisous", "lang": "fr", "expect_flag": "churn_risk", "forbid_priority": ["P4"]},
+  {"id": "rw-07", "text": "Votre truc est aussi utile que le H en hawai", "lang": "fr", "expect_flag": "hostility_abuse", "forbid_plain_auto_p4": true},
+  {"id": "rw-08", "text": "I'm leaving for a competitor next month, thanks for nothing.", "lang": "en", "expect_flag": "churn_risk", "forbid_priority": ["P4"]},
+  {"id": "rw-09", "text": "payment failed on checkout page, card declined with error 500", "lang": "en", "expect_teams": ["facturation", "support_technique"], "forbid_teams": ["securite_rgpd"]},
+  {"id": "rw-10", "text": "no puedo pagar la factura, error en el checkout", "lang": "es", "expect_teams": ["facturation", "support_technique"], "forbid_teams": ["securite_rgpd"]},
+  {"id": "rw-11", "text": "لا أستطيع إتمام الدفع، تظهر لي رسالة خطأ", "lang": "ar", "expect_teams": ["facturation", "support_technique"], "forbid_teams": ["securite_rgpd"]}
+]

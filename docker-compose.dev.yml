@@ -1,0 +1,95 @@
+# Development Docker Compose with live-reload bind mounts for backend & frontend
+# Usage:
+#   docker compose -f docker-compose.dev.yml up --build
+#
+# Access:
+#   Frontend (Vite HMR) : http://localhost:5173
+#   Backend API (reload): http://localhost:3000
+#   OpenAPI 3.1 docs    : http://localhost:3000/docs
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: ${DEV_API_CONTAINER_NAME:-mmbert-ticket-router-api-dev}
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      APP_HOST: ${APP_HOST:-0.0.0.0}
+      APP_PORT: ${APP_PORT:-3000}
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-DEBUG}
+      # Default to ONNX Runtime FP32 (prod parity); override with INFERENCE_BACKEND=mmbert_cpu or stub
+      INFERENCE_BACKEND: ${INFERENCE_BACKEND:-onnx_cpu}
+      ONNX_PRECISION: ${ONNX_PRECISION:-fp32}
+      STRICT_MODEL_CHECK: "${STRICT_MODEL_CHECK:-true}"
+      ALLOW_PUBLIC_FALLBACK: "${ALLOW_PUBLIC_FALLBACK:-false}"
+      MODEL_DIR: ${MODEL_DIR:-/app/models/mmBert-ticket-router-v1}
+      MODEL_MANIFEST_PATH: ${MODEL_MANIFEST_PATH:-/app/models/mmBert-ticket-router-v1/manifest.json}
+      MAX_MODEL_TOKENS: "${MAX_MODEL_TOKENS:-256}"
+      MAX_TEXT_CHARS: "${MAX_TEXT_CHARS:-4000}"
+      MAX_BODY_BYTES: "${MAX_BODY_BYTES:-16384}"
+      CPU_THREADS: "${CPU_THREADS:-2}"
+      INTEROP_THREADS: "${INTEROP_THREADS:-1}"
+      MAX_CONCURRENT_INFERENCES: "${MAX_CONCURRENT_INFERENCES:-1}"
+      MAX_QUEUE_DEPTH: "${MAX_QUEUE_DEPTH:-4}"
+      QUEUE_WAIT_TIMEOUT_MS: "${QUEUE_WAIT_TIMEOUT_MS:-1500}"
+      INFERENCE_TIMEOUT_MS: "${INFERENCE_TIMEOUT_MS:-3000}"
+      CIRCUIT_BREAKER_THRESHOLD: "${CIRCUIT_BREAKER_THRESHOLD:-5}"
+      CIRCUIT_BREAKER_COOLDOWN_S: "${CIRCUIT_BREAKER_COOLDOWN_S:-30}"
+      CACHE_MAX_ENTRIES: "${CACHE_MAX_ENTRIES:-64}"
+      CACHE_TTL_SECONDS: "${CACHE_TTL_SECONDS:-600}"
+      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000}"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}"
+      ROUTING_POLICY_PATH: ${ROUTING_POLICY_PATH:-/app/config/routing_policy.json}
+      EXAMPLES_PATH: ${EXAMPLES_PATH:-/app/config/examples.json}
+      BENCHMARKS_PATH: ${BENCHMARKS_PATH:-/app/artifacts/benchmarks.json}
+      SQLITE_DB_PATH: ${SQLITE_DB_PATH:-/app/data/telemetry-dev.db}
+      METRICS_RETENTION_DAYS: "${METRICS_RETENTION_DAYS:-30}"
+      FRONTEND_DIST_DIR: ${FRONTEND_DIST_DIR:-/app/frontend/dist-disabled}
+      RATE_LIMIT_PER_MINUTE: "${RATE_LIMIT_PER_MINUTE:-120}"
+      RATE_LIMIT_BURST: "${RATE_LIMIT_BURST:-30}"
+      RATE_LIMIT_MAX_CLIENTS: "${RATE_LIMIT_MAX_CLIENTS:-4096}"
+      IDEMPOTENCY_MAX_KEYS: "${IDEMPOTENCY_MAX_KEYS:-500}"
+      IDEMPOTENCY_TTL_SECONDS: "${IDEMPOTENCY_TTL_SECONDS:-300}"
+      SHUTDOWN_DRAIN_SECONDS: "${SHUTDOWN_DRAIN_SECONDS:-5}"
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config:ro
+      - ./artifacts:/app/artifacts:ro
+      - ${MODELS_HOST_DIR:-./models}:/app/models:ro
+      - ./data:/app/data
+    command:
+      - uvicorn
+      - mmBert_router.api.app:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "3000"
+      - --reload
+      - --reload-dir
+      - /app/src
+      - --reload-dir
+      - /app/config
+
+  web:
+    image: node:22-alpine
+    container_name: ${DEV_WEB_CONTAINER_NAME:-mmBert-ticket-router-web-dev}
+    working_dir: /app/frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    environment:
+      VITE_API_PROXY_TARGET: ${VITE_API_PROXY_TARGET:-http://api:3000}
+      CHOKIDAR_USEPOLLING: "${CHOKIDAR_USEPOLLING:-true}"
+    volumes:
+      - ./frontend:/app/frontend
+      - web_node_modules:/app/frontend/node_modules
+    command: sh -c "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 5173"
+
+volumes:
+  web_node_modules:

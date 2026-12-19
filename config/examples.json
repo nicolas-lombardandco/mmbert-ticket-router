@@ -1,0 +1,66 @@
+[
+  {
+    "id": "ex-01-calm-p1",
+    "title": "Urgence calme (P1)",
+    "category": "Priorité implicite",
+    "description": "Panne bloquante de facturation formulée calmement en une phrase sans point d'exclamation.",
+    "channel": "email",
+    "text": "Bonjour, le module de facturation automatique est bloqué depuis 08h15 pour l'ensemble de nos clients européens et aucune facture ne peut être émise."
+  },
+  {
+    "id": "ex-02-fake-urgency",
+    "title": "Fausse urgence (P4)",
+    "category": "Anti-panique",
+    "description": "Demande purement cosmétique écrite avec des majuscules et un ton alarmiste.",
+    "channel": "web_form",
+    "text": "URGENT !!! Pouvez-vous changer la couleur du bouton de téléchargement sur notre portail client ? La police actuelle ne plaît pas au service marketing."
+  },
+  {
+    "id": "ex-03-tech-false-positive",
+    "title": "Faux positif lexical",
+    "category": "Hard negative",
+    "description": "Vocabulaire technique bénin ('tuer le processus') qui ne doit jamais déclencher une alerte d'hostilité.",
+    "channel": "chat",
+    "text": "Nous devons tuer le processus bloqué sur notre environnement de recette après un test de charge. Quelle commande recommandez-vous ?"
+  },
+  {
+    "id": "ex-04-diplomatic-churn",
+    "title": "Churn diplomatique",
+    "category": "Signal faible",
+    "description": "Client poli annonçant qu'il évalue la concurrence avant l'échéance de son contrat.",
+    "channel": "email",
+    "text": "Merci pour vos échanges. Compte tenu des retards répétés ce trimestre, notre direction nous a demandé d'évaluer un autre prestataire avant le renouvellement annuel."
+  },
+  {
+    "id": "ex-05-polite-legal",
+    "title": "Escalade juridique (Stage 1)",
+    "category": "Arbitrage multi-sujets",
+    "description": "Mélange une demande de devis et une mise en demeure formelle : le juridique prime immédiatement.",
+    "channel": "email",
+    "text": "Bonjour, pourriez-vous nous envoyer le devis de renouvellement ? Par ailleurs, notre cabinet vous transmet une mise en demeure formelle sous 8 jours pour inexécution contractuelle."
+  },
+  {
+    "id": "ex-06-harsh-legit",
+    "title": "Critique dure mais légitime",
+    "category": "Anti-faux-positif hostilité",
+    "description": "Insatisfaction factuelle et sévère sans insulte ni attaque personnelle.",
+    "channel": "web_form",
+    "text": "Je suis très déçu par la qualité du suivi : voici un bilan factuel de trois incidents ouverts depuis deux semaines sans résolution ni visibilité sur le délai."
+  },
+  {
+    "id": "ex-07-multilingual-ar",
+    "title": "Ticket arabe (Sécurité)",
+    "category": "Multilingue AR",
+    "description": "Alerte de sécurité rédigée en arabe standard moderne.",
+    "channel": "api",
+    "text": "مرحباً، رصدنا محاولات دخول غير مصرح بها إلى حساب المسؤول الخاص بنا ونشتبه في تسريب بيانات نشط. نرجو التدخل الفوري."
+  },
+  {
+    "id": "ex-08-gray-zone",
+    "title": "Zone grise ambiguë",
+    "category": "HUMAN_TRIAGE",
+    "description": "Message trop court et sous-spécifié : le système s'abstient et propose un triage humain assisté.",
+    "channel": "chat",
+    "text": "Bonjour, ça ne passe plus depuis hier."
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "policy_version": "1.2.1",
+  "taxonomy_version": "1.0.0",
+  "team_confidence_thresholds": {
+    "facturation": 0.85,
+    "support_technique": 0.85,
+    "securite_rgpd": 0.85,
+    "commercial": 0.85,
+    "litige_juridique": 0.85,
+    "autre": 0.85
+  },
+  "min_top_margin": 0.15,
+  "min_language_confidence": 0.5,
+  "flag_thresholds": {
+    "churn_risk": 0.21,
+    "legal_escalation": 0.2,
+    "hostility_abuse": 0.64
+  },
+  "priority_thresholds": {
+    "p3_min": 0.3,
+    "p2_min": 0.55,
+    "p1_min": 0.8
+  },
+  "escalate_on_p1": true,
+  "escalate_on_legal": true,
+  "escalate_on_hostility": true,
+  "escalate_on_critical_security": true
+}

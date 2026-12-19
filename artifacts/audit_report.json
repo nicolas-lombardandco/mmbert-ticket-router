@@ -1,0 +1,77 @@
+{
+  "passed": true,
+  "total_rows": 4746,
+  "valid_rows": 4746,
+  "error_count": 0,
+  "errors": [],
+  "warning_count": 0,
+  "warnings": [],
+  "exact_leakage_count": 0,
+  "exact_leakages": [],
+  "near_leakage_count": 0,
+  "near_leakages": [],
+  "intra_near_duplicate_count": 0,
+  "intra_near_duplicates": [],
+  "opening_diversity_ratio": 0.5239,
+  "split_counts": {
+    "train": 3730,
+    "val": 523,
+    "test": 493
+  },
+  "team_counts": {
+    "facturation": 1027,
+    "support_technique": 1113,
+    "securite_rgpd": 687,
+    "commercial": 779,
+    "litige_juridique": 550,
+    "autre": 590
+  },
+  "priority_counts": {
+    "P2": 1623,
+    "P1": 1203,
+    "P3": 1335,
+    "P4": 585
+  },
+  "language_counts": {
+    "fr": 1835,
+    "en": 1061,
+    "es": 1008,
+    "ar": 842
+  },
+  "difficulty_counts": {
+    "standard": 1351,
+    "adversarial": 356,
+    "faux_positif_piege": 577,
+    "implicite_subtil": 167,
+    "ambigu": 245,
+    "multi_sujets": 464,
+    "argot_churn": 100,
+    "ironie_sarcasme": 100,
+    "familier_fautes": 100,
+    "court_bloquant": 100,
+    "frontiere_equipe": 123,
+    "court_bloquant_vs_fausse_urgence": 44,
+    "paire_commercial_frontiere": 54,
+    "ironie_sarcasme_vs_critique": 31,
+    "churn_contrastif": 65,
+    "fautes_code_switching": 23,
+    "paire_securite_support": 68,
+    "hard_negative_piege": 30,
+    "multi_sujets_enfoui": 49,
+    "autre_sous_specifie": 21,
+    "obfuscation_evasion": 85,
+    "verlan_argot_oral": 45,
+    "hard_negative_faux_positif": 116,
+    "insulte_directe": 4,
+    "ironie_mordante": 84,
+    "multi_signaux_adversarial": 66,
+    "long_context": 278
+  },
+  "flag_true_counts": {
+    "legal_escalation": 550,
+    "churn_risk": 667,
+    "hostility_abuse": 752
+  },
+  "test_hard_ratio": 0.9168,
+  "test_sha256": "6a2f08579287f94d898062f5f0ef40d9f6bfffc13e545564462cc0e08c86be46"
+}
