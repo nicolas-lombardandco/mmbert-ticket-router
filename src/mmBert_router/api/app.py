@@ -7,6 +7,7 @@ import contextlib
 import ipaddress
 import json
 import logging
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -51,6 +52,8 @@ from mmBert_router.core.normalizer import normalize_text
 from mmBert_router.core.policy import load_routing_policy
 from mmBert_router.core.router import HybridTicketRouter, TokenLimitExceededError
 from mmBert_router.core.stub_backend import StubInferenceBackend
+from mmBert_router.infra.finops import load_finops_catalog
+from mmBert_router.infra.system_health import read_runtime_health
 from mmBert_router.infra.telemetry import TelemetryStore
 
 logger = logging.getLogger("mmBert_router.app")
@@ -240,6 +243,11 @@ def create_app(
             if cfg.guardrail_rules_path.is_file()
             else None
         )
+        finops_catalog = (
+            load_finops_catalog(cfg.finops_catalog_path)
+            if cfg.finops_catalog_path.is_file()
+            else None
+        )
 
         cache = BoundedDecisionCache(
             max_entries=cfg.cache_max_entries,
@@ -267,8 +275,10 @@ def create_app(
         )
 
         app.state.settings = cfg
+        app.state.started_monotonic = time.monotonic()
         app.state.effective_max_tokens = effective_max_tokens
         app.state.hygiene_rules = hygiene_rules
+        app.state.finops_catalog = finops_catalog
         app.state.trusted_nets = _parse_trusted_networks(cfg.trusted_proxies)
         app.state.policy = policy
         app.state.backend = backend
@@ -508,10 +518,24 @@ def create_app(
             data["runtime_benchmarks"] = runtime_bench
         return data
 
+    @app.get("/v1/finops/catalog", response_model=None, tags=["benchmarks"])
+    async def get_finops_catalog(request: Request) -> Response:
+        catalog = request.app.state.finops_catalog
+        if catalog is None:
+            return _problem_response(
+                status=404,
+                slug="finops-catalog-unavailable",
+                title="Not Found",
+                detail="FinOps pricing catalog is not configured.",
+                request_id=getattr(request.state, "request_id", None),
+            )
+        return JSONResponse(content=catalog.model_dump(mode="json"))
+
     @app.get("/v1/metrics/summary", tags=["telemetry"])
     async def get_metrics_summary(request: Request) -> dict[str, Any]:
         telemetry: TelemetryStore = request.app.state.telemetry
         backend: InferenceBackend = request.app.state.backend
+        cfg_local: AppSettings = request.app.state.settings
         b_status = backend.status()
         summary = telemetry.get_summary()
         summary["runtime"] = {
@@ -521,9 +545,16 @@ def create_app(
             "queue_depth": b_status.queue_depth,
             "max_queue_depth": b_status.max_queue_depth,
             "circuit_state": b_status.circuit_state,
-            "cpu_threads": request.app.state.settings.cpu_threads,
-            "rate_limit_per_minute": request.app.state.settings.rate_limit_per_minute,
+            "cpu_threads": cfg_local.cpu_threads,
+            "rate_limit_per_minute": cfg_local.rate_limit_per_minute,
         }
+        summary["runtime_health"] = read_runtime_health(
+            cpu_threads=cfg_local.cpu_threads,
+            max_concurrent_inferences=cfg_local.max_concurrent_inferences,
+            max_queue_depth=b_status.max_queue_depth,
+            circuit_breaker_state=b_status.circuit_state,
+            uptime_seconds=time.monotonic() - float(request.app.state.started_monotonic),
+        )
         return summary
 
     @app.post(

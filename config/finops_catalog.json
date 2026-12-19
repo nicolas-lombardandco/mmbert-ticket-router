@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "pricing_updated_at": "2026-12-19",
+  "eur_per_usd": 0.937,
+  "assumptions": {
+    "safe_load_ratio": 0.70,
+    "default_system_prompt_tokens": 500,
+    "default_ticket_tokens": 250,
+    "default_output_tokens": 120,
+    "notes": "Tarifs standards API (temps réel, hors Batch asynchrone). Prompt caching souvent soumis à un préfixe minimal (ex. 1024 tokens)."
+  },
+  "self_hosted": {
+    "id": "mmbert_onnx_fp16",
+    "label": "mmBERT-base ONNX FP16 (serveur dédié UE)",
+    "monthly_cost_eur": 31.49,
+    "marginal_cost_per_1m_eur": 0.0,
+    "hosting_region": "UE (France)"
+  },
+  "llm_providers": [
+    {
+      "id": "ministral-3-3b",
+      "provider": "Mistral AI",
+      "model": "Ministral 3 (3B)",
+      "tier": "Ultra-éco (UE)",
+      "input_usd_per_1m": 0.10,
+      "cached_input_usd_per_1m": null,
+      "output_usd_per_1m": 0.10,
+      "eu_residency_uplift_pct": 0,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "id": "mistral-5-nano",
+      "provider": "Mistral AI",
+      "model": "Mistral 5 Nano",
+      "tier": "Routage éco (UE)",
+      "input_usd_per_1m": 0.105,
+      "cached_input_usd_per_1m": 0.0125,
+      "output_usd_per_1m": 0.30,
+      "eu_residency_uplift_pct": 0,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "id": "gpt-6-luna",
+      "provider": "OpenAI",
+      "model": "GPT-6 Luna",
+      "tier": "Routage éco",
+      "input_usd_per_1m": 0.10,
+      "cached_input_usd_per_1m": 0.01,
+      "output_usd_per_1m": 0.50,
+      "eu_residency_uplift_pct": 10,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "model": "Claude Haiku 5.5",
+      "tier": "Routage éco",
+      "input_usd_per_1m": 0.10,
+      "cached_input_usd_per_1m": 0.01,
+      "output_usd_per_1m": 0.50,
+      "eu_residency_uplift_pct": 0,
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "id": "mistral-small-4",
+      "provider": "Mistral AI",
+      "model": "Mistral Small 4",
+      "tier": "Équilibré (UE)",
+      "input_usd_per_1m": 0.15,
+      "cached_input_usd_per_1m": null,
+      "output_usd_per_1m": 0.60,
+      "eu_residency_uplift_pct": 0,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "id": "gemini-3-1-flash-lite",
+      "provider": "Google",
+      "model": "Gemini 3.1 Flash-Lite",
+      "tier": "Routage éco",
+      "input_usd_per_1m": 0.25,
+      "cached_input_usd_per_1m": 0.025,
+      "output_usd_per_1m": 1.50,
+      "eu_residency_uplift_pct": 0,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "id": "gemini-3-5-flash-lite",
+      "provider": "Google",
+      "model": "Gemini 3.5 Flash-Lite",
+      "tier": "Équilibré budget",
+      "input_usd_per_1m": 0.30,
+      "cached_input_usd_per_1m": 0.03,
+      "output_usd_per_1m": 2.50,
+      "eu_residency_uplift_pct": 0,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    }
+  ]
+}

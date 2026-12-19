@@ -33,6 +33,19 @@ LATENCY_BUCKETS_MS: tuple[float, ...] = (
 )
 
 
+TOKEN_BUCKET_ORDER: tuple[str, ...] = ("<=128", "129-350", "351-700", "701-1024")
+
+
+def token_bucket_label(effective_tokens: int) -> str:
+    if effective_tokens <= 128:
+        return "<=128"
+    if effective_tokens <= 350:
+        return "129-350"
+    if effective_tokens <= 700:
+        return "351-700"
+    return "701-1024"
+
+
 def _bucket_index(latency_ms: float) -> int:
     for idx, upper in enumerate(LATENCY_BUCKETS_MS):
         if latency_ms <= upper:
@@ -114,6 +127,13 @@ class TelemetryStore:
                 bucket_idx INTEGER NOT NULL,
                 count INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (bucket_idx)
+            );
+
+            CREATE TABLE IF NOT EXISTS token_bucket_latency (
+                token_bucket TEXT NOT NULL,
+                bucket_idx INTEGER NOT NULL,
+                count INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (token_bucket, bucket_idx)
             );
             """
         )
@@ -207,10 +227,14 @@ class TelemetryStore:
             pairs.append(("flag", "hostility_abuse"))
         for pii in decision.pii_types_detected:
             pairs.append(("pii_type", pii.value))
+        if decision.hygiene_applied:
+            pairs.append(("hygiene", "applied"))
+        tb_label = token_bucket_label(decision.effective_tokens or decision.input_tokens)
+        pairs.append(("token_bucket", tb_label))
 
         # Only track non-cache latencies in the main latency histogram for honest CPU percentiles
         latency_for_hist = None if decision.latency.cache_hit else decision.latency.total_ms
-        self._safe_write(pairs, latency_for_hist, now=now)
+        self._safe_write(pairs, latency_for_hist, now=now, token_bucket=tb_label)
 
     def record_limit_event(self, status_code: int, *, now: datetime | None = None) -> None:
         """Record HTTP 429 or 503 load-shedding events."""
@@ -222,6 +246,7 @@ class TelemetryStore:
         latency_ms: float | None,
         *,
         now: datetime | None = None,
+        token_bucket: str | None = None,
     ) -> None:
         hour_utc = _current_hour_utc(now)
         with self._lock:
@@ -229,6 +254,16 @@ class TelemetryStore:
                 return
             try:
                 self._increment(self._conn, hour_utc, pairs, latency_ms)
+                if latency_ms is not None and token_bucket is not None:
+                    b_idx = _bucket_index(latency_ms)
+                    self._conn.execute(
+                        """
+                        INSERT INTO token_bucket_latency (token_bucket, bucket_idx, count)
+                        VALUES (?, ?, 1)
+                        ON CONFLICT(token_bucket, bucket_idx) DO UPDATE SET count = count + 1
+                        """,
+                        (token_bucket, b_idx),
+                    )
                 self._conn.commit()
                 self._last_write_ok = True
                 self._last_error = None
@@ -299,8 +334,12 @@ class TelemetryStore:
             if 0 <= idx < len(hist):
                 hist[idx] = int(cnt)
 
+        total_reqs = dims.get("requests", {}).get("total", 0)
+        cache_hits = dims.get("cache", {}).get("hit", 0)
+        hygiene_hits = dims.get("hygiene", {}).get("applied", 0)
+
         return {
-            "total_requests": dims.get("requests", {}).get("total", 0),
+            "total_requests": total_reqs,
             "by_team": dims.get("team", {}),
             "by_priority": dims.get("priority", {}),
             "by_status": dims.get("status", {}),
@@ -308,12 +347,36 @@ class TelemetryStore:
             "by_language": dims.get("language", {}),
             "critical_flags": dims.get("flag", {}),
             "cache": dims.get("cache", {}),
+            "cache_hit_rate": round(cache_hits / total_reqs, 4) if total_reqs > 0 else 0.0,
+            "hygiene_applied_rate": round(hygiene_hits / total_reqs, 4) if total_reqs > 0 else 0.0,
             "http_limits": dims.get("http_limit", {}),
             "degraded_requests": dims.get("degraded", {}).get("true", 0),
             "latency_p50_ms": _percentile_from_histogram(hist, 0.50),
             "latency_p95_ms": _percentile_from_histogram(hist, 0.95),
             "latency_samples": sum(hist),
         }
+
+    def _read_latency_by_token_bucket(self, conn: sqlite3.Connection) -> list[dict[str, Any]]:
+        tb_hists: dict[str, list[int]] = {
+            lbl: [0] * len(LATENCY_BUCKETS_MS) for lbl in TOKEN_BUCKET_ORDER
+        }
+        rows = conn.execute(
+            "SELECT token_bucket, bucket_idx, count FROM token_bucket_latency"
+        ).fetchall()
+        for tb, b_idx, cnt in rows:
+            lbl = str(tb)
+            idx = int(b_idx)
+            if lbl in tb_hists and 0 <= idx < len(LATENCY_BUCKETS_MS):
+                tb_hists[lbl][idx] = int(cnt)
+        return [
+            {
+                "bucket": lbl,
+                "count": sum(tb_hists[lbl]),
+                "p50_ms": _percentile_from_histogram(tb_hists[lbl], 0.50),
+                "p95_ms": _percentile_from_histogram(tb_hists[lbl], 0.95),
+            }
+            for lbl in TOKEN_BUCKET_ORDER
+        ]
 
     def get_summary(self, *, now: datetime | None = None) -> dict[str, Any]:
         """Return cumulative and last-24h anonymous telemetry summaries."""
@@ -325,16 +388,19 @@ class TelemetryStore:
                 return {
                     "all_time": self._empty_scope(),
                     "last_24h": self._empty_scope(),
+                    "latency_by_token_bucket": [],
                     "healthy": False,
                 }
             try:
                 all_time = self._read_scope(self._conn, since_hour=None)
                 last_24h = self._read_scope(self._conn, since_hour=since_24h)
+                by_tok = self._read_latency_by_token_bucket(self._conn)
                 return {
                     "healthy": self._last_write_ok,
                     "retention_days": self._retention_days,
                     "all_time": all_time,
                     "last_24h": last_24h,
+                    "latency_by_token_bucket": by_tok,
                     "generated_at_epoch": round(time.time(), 2),
                 }
             except sqlite3.Error as exc:

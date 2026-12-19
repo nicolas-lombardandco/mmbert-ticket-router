@@ -83,6 +83,7 @@ class AppSettings:
     routing_policy_path: Path = Path("config/routing_policy.json")
     hygiene_rules_path: Path = Path("config/hygiene_rules.json")
     guardrail_rules_path: Path = Path("config/guardrail_rules.json")
+    finops_catalog_path: Path = Path("config/finops_catalog.json")
     hygiene_enabled: bool = True
     examples_path: Path = Path("config/examples.json")
     benchmarks_path: Path = Path("artifacts/benchmarks.json")
@@ -197,6 +198,9 @@ def load_settings(
         ),
         guardrail_rules_path=Path(
             _parse_str(source, "GUARDRAIL_RULES_PATH", "config/guardrail_rules.json")
+        ),
+        finops_catalog_path=Path(
+            _parse_str(source, "FINOPS_CATALOG_PATH", "config/finops_catalog.json")
         ),
         hygiene_enabled=_parse_bool(source, "HYGIENE_ENABLED", True),
         examples_path=Path(_parse_str(source, "EXAMPLES_PATH", "config/examples.json")),
