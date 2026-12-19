@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { fetchBenchmarks, fetchMetricsSummary } from "../api";
+import { fetchBenchmarks, fetchFinOpsCatalog, fetchMetricsSummary } from "../api";
+import FinOpsSimulator from "./FinOpsSimulator.vue";
 import {
   TEAM_LABELS,
   type BenchmarksPayload,
+  type FinOpsCatalog,
   type MetricsSummary,
   type TeamId,
   type TrainingEpoch
@@ -11,9 +13,9 @@ import {
 
 const benchmarks = ref<BenchmarksPayload>({});
 const metrics = ref<MetricsSummary | null>(null);
+const finopsCatalog = ref<FinOpsCatalog | null>(null);
 const metricsError = ref(false);
 const loading = ref(false);
-const monthlyVolume = ref(1_000_000);
 
 const CONTAINER_MEM_LIMIT_MB = 3072;
 
@@ -207,14 +209,20 @@ const activeTemps = computed(() => {
   return Object.entries(t);
 });
 
-const llmEstimatedCost = computed(() => {
-  const perMillion = benchmarks.value.finops?.reference_llm_cost_per_million_eur ?? 450;
-  return ((monthlyVolume.value / 1_000_000) * perMillion).toFixed(0);
+const recommendedBenchP50 = computed(() => {
+  const rts = benchmarks.value.runtime_benchmarks?.runtimes ?? [];
+  const rec = rts.find((r) => r.gate === "RECOMMENDED") ?? rts.find((r) => r.status === "OK");
+  return rec?.latency_p50_ms ?? null;
 });
 
-const fixedMonthlyCost = computed(() => {
-  return (benchmarks.value.finops?.dedicated_server_monthly_eur ?? 31.49).toFixed(2);
-});
+function formatUptime(sec: number | undefined): string {
+  if (sec === undefined || Number.isNaN(sec)) return "—";
+  if (sec < 60) return `${Math.round(sec)}s`;
+  if (sec < 3600) return `${Math.floor(sec / 60)}m ${Math.round(sec % 60)}s`;
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  return `${h}h ${m}m`;
+}
 
 function pct(val: number | undefined): string {
   if (val === undefined || Number.isNaN(val)) return "—";
@@ -253,6 +261,11 @@ async function loadAll() {
     metrics.value = await fetchMetricsSummary();
   } catch {
     metricsError.value = true;
+  }
+  try {
+    finopsCatalog.value = await fetchFinOpsCatalog();
+  } catch {
+    finopsCatalog.value = null;
   } finally {
     loading.value = false;
   }
@@ -882,34 +895,75 @@ onMounted(() => {
       </div>
     </section>
 
-    <!-- FinOps estimator -->
-    <section class="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+    <!-- Live runtime health & latency by token bucket (MLOps / SRE) -->
+    <section v-if="metrics?.runtime_health || metrics?.latency_by_token_bucket?.length" class="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-semibold text-slate-900">Simulateur FinOps — Serveur dédié vs API LLM</h2>
-        <span class="text-xs font-mono text-slate-500 tabular-nums">{{ monthlyVolume.toLocaleString("fr-FR") }} tickets / mois</span>
+        <h2 class="text-sm font-semibold text-slate-900">Santé runtime live &amp; Latence par tranche de tokens</h2>
+        <span v-if="metrics?.runtime_health" class="text-xs font-mono text-slate-500">
+          Circuit: <strong :class="metrics.runtime_health.circuit_breaker_state === 'CLOSED' ? 'text-emerald-700' : 'text-red-700'">{{ metrics.runtime_health.circuit_breaker_state }}</strong>
+          · Uptime {{ formatUptime(metrics.runtime_health.uptime_seconds) }}
+        </span>
       </div>
-      <input
-        v-model.number="monthlyVolume"
-        type="range"
-        min="100000"
-        max="10000000"
-        step="100000"
-        class="w-full accent-slate-900"
-        aria-label="Volume mensuel de tickets"
-      />
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-          <div class="text-xs text-emerald-800 font-medium">mmBERT-base (serveur dédié existant)</div>
-          <div class="text-2xl font-semibold font-mono text-emerald-900 mt-1 tabular-nums">{{ fixedMonthlyCost }} € / mois</div>
-          <div class="text-xs text-emerald-700 mt-1">Coût marginal d'inférence : 0 €</div>
+      <div v-if="metrics?.runtime_health" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div class="text-slate-500">Processeur hôte</div>
+          <div class="font-mono font-semibold text-slate-900 mt-0.5 truncate" :title="metrics.runtime_health.cpu_model ?? ''">
+            {{ metrics.runtime_health.cpu_model ?? "CPU générique" }}
+          </div>
+          <div class="text-[10px] text-slate-500 mt-0.5 font-mono">
+            {{ metrics.runtime_health.cpu_threads }} threads · {{ metrics.runtime_health.max_concurrent_inferences }} actif + file {{ metrics.runtime_health.max_queue_depth }}
+          </div>
         </div>
-        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <div class="text-xs text-slate-600 font-medium">API LLM générative (estimation)</div>
-          <div class="text-2xl font-semibold font-mono text-slate-900 mt-1 tabular-nums">~{{ llmEstimatedCost }} € / mois</div>
-          <div class="text-xs text-slate-500 mt-1">Facturation proportionnelle au volume de jetons</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div class="text-slate-500">Mémoire conteneur (RSS / Pic VmHWM)</div>
+          <div class="font-mono font-semibold text-slate-900 mt-0.5 tabular-nums">
+            {{ metrics.runtime_health.rss_mb !== null ? `${metrics.runtime_health.rss_mb.toFixed(0)} Mo` : "—" }}
+            /
+            {{ metrics.runtime_health.vm_hwm_mb !== null ? `${metrics.runtime_health.vm_hwm_mb.toFixed(0)} Mo` : "—" }}
+          </div>
+          <div class="text-[10px] text-slate-500 mt-0.5 font-mono">
+            Plafond : {{ metrics.runtime_health.mem_limit_mb !== null ? `${metrics.runtime_health.mem_limit_mb.toFixed(0)} Mo` : "non borné" }}
+          </div>
         </div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div class="text-slate-500">Efficacité pipeline (live)</div>
+          <div class="font-mono font-semibold text-slate-900 mt-0.5 tabular-nums">
+            Cache {{ ((metrics.all_time.cache_hit_rate ?? 0) * 100).toFixed(1) }} % · Hygiène {{ ((metrics.all_time.hygiene_applied_rate ?? 0) * 100).toFixed(1) }} %
+          </div>
+          <div class="text-[10px] text-slate-500 mt-0.5 font-mono">
+            SQLite WAL · 0 PII stockée
+          </div>
+        </div>
+      </div>
+
+      <div v-if="metrics?.latency_by_token_bucket?.length" class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse font-mono tabular-nums">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 text-right">
+              <th class="py-1.5 pr-2 font-medium text-left font-sans">Tranche tokens</th>
+              <th class="py-1.5 px-2 font-medium">Requêtes hors cache</th>
+              <th class="py-1.5 px-2 font-medium">P50 (ms)</th>
+              <th class="py-1.5 pl-2 font-medium">P95 (ms)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="tb in metrics.latency_by_token_bucket" :key="tb.bucket" class="border-b border-slate-100 last:border-0 text-right text-slate-700">
+              <td class="py-1.5 pr-2 text-left font-semibold">{{ tb.bucket }} tok</td>
+              <td class="py-1.5 px-2">{{ tb.count }}</td>
+              <td class="py-1.5 px-2">{{ tb.p50_ms !== null ? `${tb.p50_ms.toFixed(1)} ms` : "—" }}</td>
+              <td class="py-1.5 pl-2">{{ tb.p95_ms !== null ? `${tb.p95_ms.toFixed(1)} ms` : "—" }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
+
+    <!-- Dynamic Server Capacity & Multi-LLM FinOps Simulator -->
+    <FinOpsSimulator
+      :catalog="finopsCatalog"
+      :metrics="metrics"
+      :benchmark-p50-ms="recommendedBenchP50"
+    />
 
     <!-- Adversarial gallery & Hybrid breakdown -->
     <section v-if="benchmarks.adversarial_examples?.length" class="bg-white border border-slate-200 rounded-xl p-5 space-y-4">

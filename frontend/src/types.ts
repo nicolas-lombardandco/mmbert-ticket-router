@@ -95,6 +95,65 @@ export interface TicketExample {
   text: string;
 }
 
+export interface TokenBucketLatency {
+  bucket: string;
+  count: number;
+  p50_ms: number | null;
+  p95_ms: number | null;
+}
+
+export interface RuntimeHealth {
+  cpu_model: string | null;
+  cpu_threads: number;
+  max_concurrent_inferences: number;
+  max_queue_depth: number;
+  circuit_breaker_state: string;
+  rss_mb: number | null;
+  vm_hwm_mb: number | null;
+  mem_limit_mb: number | null;
+  uptime_seconds: number;
+}
+
+export interface LlmProviderPricing {
+  id: string;
+  provider: string;
+  model: string;
+  tier: string;
+  input_usd_per_1m: number;
+  cached_input_usd_per_1m?: number | null;
+  output_usd_per_1m: number;
+  eu_residency_uplift_pct?: number;
+  supports_prompt_caching?: boolean;
+  cached_input_discount?: number;
+  source_url: string;
+}
+
+export interface FinOpsCatalog {
+  schema_version?: string;
+  pricing_updated_at: string;
+  eur_per_usd: number;
+  assumptions?: {
+    safe_load_ratio: number;
+    default_system_prompt_tokens: number;
+    default_ticket_tokens: number;
+    default_output_tokens: number;
+    notes?: string;
+  };
+  default_safe_load_ratio?: number;
+  default_system_prompt_tokens?: number;
+  default_ticket_tokens?: number;
+  default_output_tokens?: number;
+  default_prompt_cache_discount?: number;
+  self_hosted: {
+    id?: string;
+    label: string;
+    monthly_cost_eur: number;
+    marginal_cost_per_1m_eur: number;
+    hosting_region: string;
+  };
+  llm_providers: LlmProviderPricing[];
+}
+
 export interface MetricsScope {
   total_requests: number;
   by_team: Record<string, number>;
@@ -104,6 +163,8 @@ export interface MetricsScope {
   by_language: Record<string, number>;
   critical_flags: Record<string, number>;
   cache: Record<string, number>;
+  cache_hit_rate?: number;
+  hygiene_applied_rate?: number;
   http_limits: Record<string, number>;
   degraded_requests: number;
   latency_p50_ms: number | null;
@@ -116,6 +177,7 @@ export interface MetricsSummary {
   retention_days?: number;
   all_time: MetricsScope;
   last_24h: MetricsScope;
+  latency_by_token_bucket?: TokenBucketLatency[];
   runtime?: {
     backend_name: string;
     model_version: string;
@@ -126,6 +188,7 @@ export interface MetricsSummary {
     cpu_threads: number;
     rate_limit_per_minute: number;
   };
+  runtime_health?: RuntimeHealth;
 }
 
 export interface BenchmarkMetrics {

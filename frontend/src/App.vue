@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { fetchHealth } from "./api";
 import BenchmarksView from "./components/BenchmarksView.vue";
 import PlaygroundView from "./components/PlaygroundView.vue";
@@ -7,6 +7,16 @@ import PlaygroundView from "./components/PlaygroundView.vue";
 const activeTab = ref<"playground" | "benchmarks">("playground");
 const modelVersion = ref<string>("chargement...");
 const backendName = ref<string>("");
+
+const backendFooterLabel = computed(() => {
+  const b = backendName.value;
+  if (b === "onnx_cpu_fp16") return "ONNX Runtime FP16 · 0 PyTorch";
+  if (b === "onnx_cpu_fp32") return "ONNX Runtime FP32 · 0 PyTorch";
+  if (b === "onnx_cpu_int8_dynamic") return "ONNX Runtime INT8 · 0 PyTorch";
+  if (b === "mmbert_cpu") return "PyTorch CPU";
+  if (b === "stub") return "Stub (dev)";
+  return b || "chargement...";
+});
 
 onMounted(async () => {
   try {
@@ -26,7 +36,7 @@ onMounted(async () => {
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-8 h-8 rounded-md bg-slate-900 text-white flex items-center justify-center font-mono text-sm font-bold shrink-0">
-            LR
+            mB
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
@@ -92,7 +102,7 @@ onMounted(async () => {
     <!-- Footer -->
     <footer class="border-t border-slate-200 bg-white mt-12">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <span>Architecture Library-First · FastAPI · mmBERT-base (PyTorch) · SQLite WAL · Vue 3</span>
+        <span>Architecture Library-First · FastAPI · mmBERT-base ({{ backendFooterLabel }}) · SQLite WAL · Vue 3</span>
         <a href="/docs" class="font-medium text-slate-700 hover:text-slate-900 underline underline-offset-2">
           Documentation OpenAPI 3.1
         </a>

@@ -2,6 +2,7 @@ import type {
   ApiErrorInfo,
   BenchmarksPayload,
   CapabilitiesPayload,
+  FinOpsCatalog,
   MetricsSummary,
   TicketExample,
   TokenCountPayload,
@@ -88,6 +89,14 @@ export async function fetchBenchmarks(): Promise<BenchmarksPayload> {
     throw new ApiRequestError(await parseProblemError(resp));
   }
   return (await resp.json()) as BenchmarksPayload;
+}
+
+export async function fetchFinOpsCatalog(): Promise<FinOpsCatalog> {
+  const resp = await fetch("/v1/finops/catalog");
+  if (!resp.ok) {
+    throw new ApiRequestError(await parseProblemError(resp));
+  }
+  return (await resp.json()) as FinOpsCatalog;
 }
 
 export async function fetchMetricsSummary(): Promise<MetricsSummary> {
